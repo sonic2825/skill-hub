@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-canvas text-ink;
+  background-image:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 24%),
+    linear-gradient(180deg, rgba(255, 250, 240, 0.9), rgba(245, 241, 232, 1));
+}
+
+a {
+  @apply text-inherit no-underline;
+}
+
+table {
+  @apply w-full border-collapse;
+}

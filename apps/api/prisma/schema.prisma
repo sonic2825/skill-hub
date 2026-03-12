@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  viewer
+  developer
+  reviewer
+  admin
+}
+
+enum SkillStatus {
+  draft
+  pending_review
+  published
+  rejected
+  archived
+}
+
+enum ReviewStatus {
+  pending
+  approved
+  rejected
+}
+
+enum RiskLevel {
+  low
+  medium
+  high
+}
+
+model User {
+  id              String          @id @default(cuid())
+  email           String          @unique
+  name            String
+  team            String
+  role            UserRole
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  createdVersions SkillVersion[]  @relation("CreatedBy")
+  ownedSkills     Skill[]
+  reviews         Review[]        @relation("ReviewedBy")
+  auditLogs       AuditLog[]
+  downloads       DownloadEvent[]
+}
+
+model Skill {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  description String
+  ownerTeam   String
+  ownerUserId String
+  status      SkillStatus    @default(draft)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  ownerUser   User           @relation(fields: [ownerUserId], references: [id])
+  versions    SkillVersion[]
+  tags        SkillTag[]
+  downloads   DownloadEvent[]
+
+  @@index([status, updatedAt])
+  @@index([ownerTeam])
+}
+
+model SkillVersion {
+  id           String        @id @default(cuid())
+  skillId      String
+  version      String
+  changelog    String?
+  bundleUri    String
+  manifestJson Json
+  skillMdRaw   String
+  renderedHtml String
+  reviewStatus ReviewStatus  @default(pending)
+  riskLevel    RiskLevel     @default(medium)
+  createdAt    DateTime      @default(now())
+  createdById  String
+  skill        Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  createdBy    User          @relation("CreatedBy", fields: [createdById], references: [id])
+  reviews      Review[]
+
+  @@unique([skillId, version])
+  @@index([reviewStatus, createdAt])
+}
+
+model Tag {
+  id     String     @id @default(cuid())
+  name   String     @unique
+  skills SkillTag[]
+}
+
+model SkillTag {
+  skillId String
+  tagId   String
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([skillId, tagId])
+  @@index([tagId])
+}
+
+model Review {
+  id             String       @id @default(cuid())
+  skillVersionId String
+  reviewerId     String
+  status         ReviewStatus
+  comment        String?
+  createdAt      DateTime     @default(now())
+  skillVersion   SkillVersion @relation(fields: [skillVersionId], references: [id], onDelete: Cascade)
+  reviewer       User         @relation("ReviewedBy", fields: [reviewerId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId       String?
+  actorLabel   String
+  action       String
+  objectType   String
+  objectId     String
+  metadataJson Json?
+  createdAt    DateTime @default(now())
+  actor        User?    @relation(fields: [actorId], references: [id])
+
+  @@index([action, createdAt])
+  @@index([objectType, objectId])
+}
+
+model DownloadEvent {
+  id        String   @id @default(cuid())
+  skillId    String
+  version   String
+  userId     String?
+  createdAt DateTime @default(now())
+  skill      Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([skillId, createdAt])
+}
