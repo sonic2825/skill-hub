@@ -2,18 +2,18 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "module": "CommonJS",
+    "moduleResolution": "Node",
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowJs": false,
+    "rootDir": "./src",
     "outDir": "./dist",
     "incremental": true,
     "sourceMap": true
   },
   "include": [
-    "src/**/*",
-    "prisma/**/*",
-    "test/**/*"
+    "src/**/*"
   ]
 }

@@ -1,5 +1,7 @@
 # private-skill-hub
 
+[中文说明](./README.zh-CN.md)
+
 `private-skill-hub` is a self-hosted internal Skill Registry MVP for teams to upload, review, search, and download AI Agent Skills.
 
 ## Stack

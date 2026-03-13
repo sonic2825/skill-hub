@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
-import { SkillManifest } from "@private-skill-hub/shared";
 import semver from "semver";
+import { SkillManifest } from "./types/skill-manifest";
 
 export function validateManifest(manifest: unknown): SkillManifest {
   if (!manifest || typeof manifest !== "object") {

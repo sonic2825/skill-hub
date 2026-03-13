@@ -116,7 +116,7 @@ export class SkillsService {
       throw new BadRequestException("bundle file is required");
     }
 
-    if (![UserRole.developer, UserRole.admin].includes(user.role)) {
+    if (user.role !== UserRole.developer && user.role !== UserRole.admin) {
       throw new ForbiddenException("You do not have permission to upload skills");
     }
 
